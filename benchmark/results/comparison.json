@@ -25,8 +25,8 @@
     "cve-2026-7386-mail-mcp-bridge-cleanup src/cleanup_attachments.py:84"
    ]
   },
-  "alerts_on_vulnerable": 83,
-  "alerts_on_fixed": 30,
+  "alerts_on_vulnerable": 79,
+  "alerts_on_fixed": 26,
   "engine_errors": 0
  },
  "official": {

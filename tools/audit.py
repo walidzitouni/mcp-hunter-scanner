@@ -17,6 +17,7 @@ from mcp_hunter.report import render_json, render_markdown
 from mcp_hunter.report.markdown import code, plain
 from mcp_hunter.scanner import scan
 
+ORDER = ("flawed", "none", "not understood", "conditional")
 PRIVATE = Path(__file__).parent.parent / "private"
 SHEET = """# Manual review sheet
 
@@ -60,7 +61,7 @@ def main() -> None:
     }
     jobs = [(p, p.stem) for p in sorted(folder.glob("*.tgz")) if commits.get(p.stem, "None") != "None"]
     PRIVATE.mkdir(exist_ok=True)
-    rows, number = [], 0
+    rows: list[tuple[int, str]] = []
     with ProcessPoolExecutor(6) as pool:
         for name, result, seconds in pool.map(work, jobs):
             (PRIVATE / f"{name}.md").write_text(render_markdown(result), "utf-8", newline="\n")
@@ -71,18 +72,18 @@ def main() -> None:
                 f" {seconds:.1f}s, {len(result.notes)} notes"
             )
             for f in result.findings:
-                number += 1
                 where = code(f"{f.file}:{f.line}")
                 label = f"{f.rule.id} {f.severity.name.lower()}/{f.confidence.name.lower()}, check: {f.guard}"
                 repo = name.replace("__", "/")
-                rows.append(
-                    f"| {number} | {repo} | {commits[name][:10]} | {label} | {where} | {plain(f.entry)} | | |"
-                )
+                row = f"{repo} | {commits[name][:10]} | {label} | {where} | {plain(f.entry)} | | |"
+                rows.append((ORDER.index(f.guard) if f.guard in ORDER else len(ORDER), row))
+    rows.sort(key=lambda r: r[0])  # flawed checks first: they are the most likely to be real
+    lines = [f"| {n} | {row}" for n, (_, row) in enumerate(rows, 1)]
     sheet = PRIVATE / "review.md"
     if sheet.exists():
         sheet = PRIVATE / f"review-{time.strftime('%Y%m%d-%H%M%S')}.md"  # never overwrite your notes
-    sheet.write_text(SHEET + "\n".join(rows) + "\n", "utf-8", newline="\n")
-    print(f"{number} alerts to review in {sheet}")
+    sheet.write_text(SHEET + "\n".join(lines) + "\n", "utf-8", newline="\n")
+    print(f"{len(rows)} alerts to review in {sheet}")
 
 
 if __name__ == "__main__":

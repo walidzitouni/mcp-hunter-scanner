@@ -1,5 +1,5 @@
 {
- "scanner_commit": "b57f5b4cc802a25795ed9f451ada3634be22562b",
+ "scanner_commit": "a90ba327c7ac3232f12f7f5c7fe96e50f743c261",
  "split": "heldout",
  "cases": [
   {
@@ -9,12 +9,12 @@
    "texts": 66,
    "alerts": {
     "before": {
-     "CMD": 4,
+     "CMD": 3,
      "PAT": 3,
      "POI": 0
     },
     "after": {
-     "CMD": 4,
+     "CMD": 3,
      "PAT": 2,
      "POI": 0
     }
@@ -35,12 +35,12 @@
    "texts": 64,
    "alerts": {
     "before": {
-     "CMD": 2,
+     "CMD": 1,
      "PAT": 1,
      "POI": 0
     },
     "after": {
-     "CMD": 2,
+     "CMD": 1,
      "PAT": 0,
      "POI": 0
     }
