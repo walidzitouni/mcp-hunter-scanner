@@ -45,6 +45,7 @@ def scan_project(project: Project, min_confidence: Confidence = Confidence.MEDIU
         files_scanned=len(project.modules),
         entry_points=len(discovery.entries),
         notes=notes,
+        texts=len(discovery.texts),
         hidden=len(merged) - len(shown),
     )
 

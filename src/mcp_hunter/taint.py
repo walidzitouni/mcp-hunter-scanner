@@ -219,7 +219,7 @@ class Engine:
                     )
                 continue
             if clean_annotation(param.annotation, entry.scope, self.project):
-                state.env[param.arg] = CLEAN
+                state.env[param.arg] = CHOSEN
                 continue
             if param is node.args.kwarg:
                 state.env[param.arg] = Value(frozenset({param.arg}), (step,), props=frozenset({"root"}))
@@ -876,7 +876,7 @@ class Engine:
                 if annotation is None and name in known.MODEL_METHODS:
                     return Value(ref=Method(value, name))
                 if clean_annotation(annotation, ref.scope, self.project):
-                    return CLEAN
+                    return CHOSEN
                 child = self._child(value, name)
                 pattern = field_pattern(annotation) or field_pattern(ref.scope.assigns.get(name))
                 if pattern is not None:
@@ -892,6 +892,9 @@ class Engine:
             if name in ("name", "stem"):
                 return replace(value, facts=value.facts | {guards.FILE_NAME}, whole=False, props=frozenset())
             return replace(value, whole=False, props=value.props | ({name} & {"parts", "parents"}))
+        if value.labels and value.has("via_unknown"):
+            # A field of an object we know nothing about, such as parse(x).filename, may hold the parameter.
+            return replace(derived([value], "via_unknown"), ref=Method(value, name))
         return Value(ref=Method(value, name))
 
     def _instance_attribute(self, instance: Instance, name: str) -> Value | None:
@@ -1540,6 +1543,10 @@ class Engine:
 
 
 # --- helpers -------------------------------------------------------------------------------------------
+
+
+CHOSEN = Value(props=frozenset({"asks"}))
+"""A caller's number, flag or fixed choice. Harmless as text, but it lets the caller choose a branch."""
 
 
 def _merge(target: State, sides: list[State], steered: bool) -> None:

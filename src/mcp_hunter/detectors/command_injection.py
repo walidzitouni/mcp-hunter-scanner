@@ -109,7 +109,9 @@ def _shell(call: Call, command: Value | None, confidence: Confidence = Confidenc
 
 def _program(call: Call, program: Value) -> Iterator[Finding]:
     first_word = [call.facts.get(f"{label}[0]", frozenset()) for label in program.labels]
-    if program.has("argv") and all(any(SHELL in f.clears for f in facts) for facts in first_word):
+    if (program.has("argv") or program.has("splat")) and all(
+        any(SHELL in f.clears for f in facts) for facts in first_word
+    ):
         # The program name was checked. The other words of the caller's command line are still free.
         yield from _option(call, program, "", Confidence.MEDIUM)
         return

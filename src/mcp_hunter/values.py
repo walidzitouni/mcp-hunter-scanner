@@ -144,6 +144,10 @@ def join(a: Value, b: Value) -> Value:
     if both:
         kept = (a.props & b.props) | ((a.props | b.props) - POSITIVE_PROPS)
         facts = meet([a.facts, b.facts])
+        if a.has("via_unknown") != b.has("via_unknown"):
+            # One side only might be the parameter, the other certainly is. The certain side decides.
+            facts = b.facts if a.has("via_unknown") else a.facts
+            kept = kept - {"via_unknown"}
     else:
         kept = first.props | (second.props - POSITIVE_PROPS)
         facts = first.facts

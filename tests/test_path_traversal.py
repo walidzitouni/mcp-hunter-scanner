@@ -140,3 +140,34 @@ def inside(path, roots):
 """
     code = "if os.path.isabs(x):\n    p = os.path.realpath(x)\n    if not inside(p, [BASE, ROOT]):\n        return 1\n"
     assert scan_code(tool(code + "    open(p)", setup)) == []
+
+
+@pytest.mark.parametrize("params", ["x: str, y: bool", "x: str, y: int = 0", "x: str, y: str"])
+def test_caller_can_choose_the_unchecked_branch(params: str) -> None:
+    code = (
+        "if y:\n    p = os.path.realpath(x)\n    if not p.startswith('/srv/data/'):\n        raise ValueError\n"
+        "else:\n    p = x\nopen(p)"
+    )
+    (finding,) = scan_code(tool(code, params=params))
+    assert (finding.guard, finding.confidence) == ("none", Confidence.HIGH)
+
+
+def test_branch_that_is_checked_keeps_its_check() -> None:
+    code = (
+        "p = None\nif x.startswith('/'):\n    p = os.path.realpath(x)\n    if not p.startswith('/srv/data/'):\n"
+        "        raise ValueError\nelse:\n    p = 'default.txt'\nopen(p)"
+    )
+    assert scan_code(tool(code)) == []
+
+
+@pytest.mark.parametrize("use", ["open(r.filename)", "open(getattr(r, 'path'))", "open(r.get_path())"])
+def test_value_from_unknown_object_is_low_confidence(use: str) -> None:
+    code = "from lib import parse\n" + tool("r = parse(x)\n" + use)
+    assert scan_code(code) == []
+    assert [f.confidence for f in scan_code(code, Confidence.LOW)] == [Confidence.LOW]
+
+
+def test_certain_value_wins_over_uncertain_one() -> None:
+    code = "from lib import parse\n" + tool("p = x if x.startswith('/') else parse(x).name\nopen(p)")
+    (finding,) = scan_code(code)
+    assert finding.confidence == Confidence.HIGH

@@ -54,6 +54,7 @@ def build(
         severity=severity,
         confidence=confidence,
         entry=call.tool,
+        parameter=label.split("[")[0],
         entry_line=call.entry.line,
         fix=rule.help,
         guard=verdict.state,

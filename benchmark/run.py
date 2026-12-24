@@ -6,6 +6,7 @@ The repositories are read, never installed or run. Usage: python benchmark/run.p
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 import tarfile
 from concurrent.futures import ProcessPoolExecutor
@@ -39,6 +40,22 @@ def touches(finding: Finding, label: dict[str, Any]) -> bool:
     return any(f == label["file"] and abs(n - label["line"]) <= TOLERANCE for f, n in places)
 
 
+def same_problem(before: Finding, after: Finding) -> bool:
+    """Same kind of weakness, tool and parameter. The line may differ: moving a bug does not fix it."""
+    return (
+        before.rule.id[:8] == after.rule.id[:8]
+        and (before.entry in (after.entry, *after.also) or after.entry in before.also)
+        and before.parameter == after.parameter
+    )
+
+
+def describe(finding: Finding) -> str:
+    return (
+        f"{finding.confidence.name} {finding.severity.name} {finding.rule.id} {finding.file}:{finding.line} "
+        f"[{finding.guard}] {finding.message} | {finding.evidence.strip()[:120]}"
+    )
+
+
 def evaluate(case: dict[str, Any]) -> dict[str, Any]:
     before = scan(unpack(case["vulnerable"]), Confidence.LOW)
     after = scan(unpack(case["fixed"]), Confidence.LOW)
@@ -46,56 +63,81 @@ def evaluate(case: dict[str, Any]) -> dict[str, Any]:
     for label in case["expected"]:
         hits = [f for f in before.findings if touches(f, label)]
         best = max(hits, key=lambda f: f.confidence, default=None)
-        still = None
-        if best is not None:
-            same = [f for f in after.findings if f.rule == best.rule and f.evidence == best.evidence]
-            same = [f for f in same if f.file == best.file]
-            still = max(same, key=lambda f: f.confidence, default=None)
+        still = max(
+            (f for f in after.findings if best and same_problem(best, f)),
+            key=lambda f: f.confidence,
+            default=None,
+        )
         labels.append(
             {
                 "label": f"{label['class']} {label['file']}:{label['line']}",
                 "found": best.confidence.name if best else None,
                 "guard": best.guard if best else None,
                 "after_fix": still.confidence.name if still else None,
-                "after_guard": still.guard if still else None,
+                "after_detail": describe(still) if still else None,
             }
         )
-    count = {
-        k: sum(f.confidence >= Confidence.MEDIUM and f.rule.id[5:8] in ("CMD", "PAT") for f in r.findings)
-        for k, r in (("before", before), ("after", after))
+    counts = {
+        name: {
+            kind: sum(f.confidence >= Confidence.MEDIUM and f.rule.id[5:8] == kind for f in result.findings)
+            for kind in ("CMD", "PAT", "POI")
+        }
+        for name, result in (("before", before), ("after", after))
     }
-    detail = [
-        f"{f.confidence.name} {f.rule.id} {f.file}:{f.line} [{f.guard}] {f.message}" for f in before.findings
-    ]
     return {
         "id": case["id"],
         "cve": case["cve"],
         "labels": labels,
-        "alerts": count,
+        "alerts": counts,
         "entries": before.entry_points,
+        "texts": before.texts,
         "notes": before.notes,
-        "detail": detail,
+        "before": [describe(f) for f in before.findings],
+        "after": [describe(f) for f in after.findings],
     }
 
 
 def main() -> None:
     split = sys.argv[1]
+    name = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--name=")), split)
     cases = [c for c in json.loads((HERE / "cases.json").read_text("utf-8"))["cases"] if c["split"] == split]
     with ProcessPoolExecutor(6) as pool:
         results = list(pool.map(evaluate, cases))
     for result in results:
-        print(f"\n{result['id']}: {result['entries']} entry points, alerts {result['alerts']}")
+        print(
+            f"\n{result['id']}: {result['entries']} entry points, {result['texts']} texts, "
+            f"alerts {result['alerts']}"
+        )
         for label in result["labels"]:
             print("  ", label)
         if "--verbose" in sys.argv:
-            print("\n".join("     " + d for d in [*result["notes"][:5], *result["detail"][:40]]))
+            print("\n".join("     " + d for d in [*result["notes"][:5], *result["after"][:40]]))
     labels = [x for r in results for x in r["labels"]]
     shown = [x for x in labels if x["found"] in ("MEDIUM", "HIGH")]
     quiet = [x for x in shown if x["after_fix"] not in ("MEDIUM", "HIGH")]
     print(f"\n{split}: found {len(shown)}/{len(labels)} labelled sinks at default confidence, "
           f"{sum(x['found'] is not None for x in labels)}/{len(labels)} including low; "
           f"silent after the fix {len(quiet)}/{len(shown)}")  # fmt: skip
+    # Full details stay in the ignored folder: an alert that is not a known CVE could be an unpatched bug.
     (WORK / f"{split}.json").write_text(json.dumps(results, indent=1), "utf-8")
+    public = [
+        {
+            "id": r["id"],
+            "cve": r["cve"],
+            "entry_points": r["entries"],
+            "texts": r["texts"],
+            "alerts": r["alerts"],
+            "labels": [{k: v for k, v in x.items() if k != "after_detail"} for x in r["labels"]],
+        }
+        for r in results
+    ]
+    commit = subprocess.run(
+        ["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=HERE
+    ).stdout.strip()
+    (HERE / "results").mkdir(exist_ok=True)
+    (HERE / "results" / f"{name}.json").write_text(
+        json.dumps({"scanner_commit": commit, "split": split, "cases": public}, indent=1) + "\n", "utf-8"
+    )
 
 
 if __name__ == "__main__":

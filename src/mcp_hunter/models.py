@@ -61,6 +61,8 @@ class Finding:
     evidence: str = ""
     also: list[str] = field(default_factory=list)
     triage: str = ""
+    parameter: str = ""
+    """The tool parameter that carries the value. Empty for findings about tool text."""
 
     @property
     def fingerprint(self) -> str:
@@ -77,5 +79,7 @@ class ScanResult:
     entry_points: int
     notes: list[str]
     """Anything that makes the scan incomplete. Always shown, so silence is never mistaken for safety."""
+    texts: int = 0
+    """Pieces of tool text inspected for poisoning."""
     hidden: int = 0
     """Findings below the requested confidence."""
