@@ -285,3 +285,31 @@ def test_flag_that_takes_a_value_in_one_program() -> None:
 def test_tool_registered_by_a_call(call: str) -> None:
     code = f"import os\nclass S:\n    def setup(self, server):\n        def run(x: str):\n            os.system('ls ' + x)\n        {call}\n"
     assert ids(scan_code(code)) == [SHELL]
+
+
+def test_uncertain_argument_does_not_hide_a_certain_one() -> None:
+    code = body("subprocess.run(['ffmpeg', '-i', x, '-y', y])", params="x: str, y: str")
+    (finding,) = scan_code(code)
+    assert finding.parameter == "y"
+
+
+def test_allowlist_of_characters() -> None:
+    good = "ok = set('0123456789+-*/.() ')\nif not all(c in ok for c in x):\n    return\neval(x)"
+    bad = "ok = set('0123456789;$() ')\nif not all(c in ok for c in x):\n    return\nos.system('ls ' + x)"
+    listed = "if not all(c in 'abc' for c in x[0]):\n    return\nos.system('ls ' + x)"
+    assert scan_code(body(good)) == []
+    assert ids(scan_code(body(bad))) == [SHELL]
+    assert ids(scan_code(body(listed))) == [SHELL]
+
+
+def test_gitpython_value_after_an_option() -> None:
+    setup = "import git\nrepo = git.Repo('/srv')\n"
+    assert scan_code(body("repo.git.log('--since', x)", setup)) == []
+    assert ids(scan_code(body("repo.git.log('--oneline', x)", setup))) == [OPTION]
+    assert ids(scan_code(body("repo.git.diff('--unified=3', x)", setup))) == [OPTION]
+
+
+@pytest.mark.parametrize("pattern", [r"[\d\w+ ]+", "[0-9a-f()]+", "[^a-z]+", ".+"])
+def test_eval_of_text_with_letters(pattern: str) -> None:
+    code = body(f"if not re.fullmatch({pattern!r}, x):\n    return\neval(x)")
+    assert ids(scan_code(code)) == [CODE]

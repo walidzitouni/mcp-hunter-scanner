@@ -10,6 +10,7 @@ from collections.abc import Iterator
 
 from mcp_hunter import rules
 from mcp_hunter.detectors.common import build
+from mcp_hunter.guards import NO_NAMES
 from mcp_hunter.models import Confidence, Finding, Severity
 from mcp_hunter.taint import Call
 from mcp_hunter.values import OPTION, SHELL, UNSET, Value
@@ -75,6 +76,9 @@ def inspect(call: Call) -> Iterator[Finding]:
     elif name in EVALUATORS:
         code = call.arg(0)
         if code is not None and code.labels:
+            facts = [code.facts | call.facts.get(label, frozenset()) for label in code.labels]
+            if all(NO_NAMES in f for f in facts):
+                return
             finding = build(call, rules.CODE, code, SHELL, "is evaluated as Python code", Severity.CRITICAL)
             if finding is not None:
                 finding.severity = Severity.CRITICAL
@@ -151,15 +155,15 @@ def _argv(call: Call, items: list[Value]) -> Iterator[Finding]:
         if not item.labels or not item.lead:
             continue
         confidence = Confidence.HIGH if program in RISKY_PROGRAMS else Confidence.MEDIUM
-        takes_value = previous.is_text and previous.const.startswith("-")
-        if takes_value and (
-            previous.const not in FLAGS_WITHOUT_VALUE or (program, previous.const) in EXCEPTIONS
-        ):
+        if previous.is_text and _takes_value(program, previous.const):
             confidence = Confidence.LOW  # probably the value of the previous option
-        found = list(_option(call, item, program, confidence))
-        if found:
-            yield from found
-            return
+        yield from _option(call, item, program, confidence)  # the scanner keeps the most certain one
+
+
+def _takes_value(program: str, option: str) -> bool:
+    """In ['--since', x], x is probably the value of --since and not an option of its own."""
+    known_flag = option in FLAGS_WITHOUT_VALUE and (program, option) not in EXCEPTIONS
+    return option.startswith("-") and "=" not in option and not known_flag
 
 
 def _option(call: Call, value: Value, program: str, confidence: Confidence) -> Iterator[Finding]:
@@ -189,7 +193,6 @@ def _git(call: Call) -> Iterator[Finding]:
         if index and values[index - 1].is_text and values[index - 1].const == "--":
             return
         if value.labels and (value.lead or value.has("splat")):
-            found = list(_option(call, value, "git", Confidence.HIGH))
-            if found:
-                yield from found
-                return
+            previous = values[index - 1] if index else None
+            follows_option = previous is not None and previous.is_text and _takes_value("git", previous.const)
+            yield from _option(call, value, "git", Confidence.LOW if follows_option else Confidence.HIGH)

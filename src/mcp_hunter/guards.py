@@ -43,6 +43,8 @@ PREFIX = Fact(
 )
 START_ONLY = Fact("only the beginning is checked", flaw="only the beginning of the value is checked")
 PART_ONLY = Fact("only a part is checked", flaw="only one part of the value is checked, not all of it")
+NO_NAMES = Fact("letters are rejected", part="no_names")
+"""Python code without letters or underscores cannot name, and so cannot call, a function."""
 DENYLIST = Fact(
     "some characters are rejected", flaw="some characters are rejected, but not every dangerous one"
 )
@@ -211,7 +213,10 @@ def accepted_by(pattern: str, how: str) -> frozenset[Fact]:
     allowed = {c for c in _PROBES if _accepted(tokens, c)}
     facts = _alphabet_facts(allowed, _first_accepts_dash(tokens), "matched a restrictive pattern")
     loose = Fact("matched a pattern", flaw="the pattern still accepts dangerous characters")
-    return facts | {loose} if len(facts) < 3 else facts
+    result = facts | {loose} if len(facts) < 3 else facts
+    # Python also reads letters such as the full-width 'a' as part of a name.
+    letters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_\u00e9\uff41"
+    return result if any(_accepted(tokens, c) for c in letters) else result | {NO_NAMES}
 
 
 def rejected_by(pattern: str) -> frozenset[Fact]:

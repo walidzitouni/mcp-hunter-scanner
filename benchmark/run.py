@@ -139,6 +139,10 @@ def main() -> None:
     commit = subprocess.run(
         ["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=HERE
     ).stdout.strip()
+    changed = subprocess.run(
+        ["git", "status", "--porcelain", "--", "../src", "run.py"], capture_output=True, text=True, cwd=HERE
+    ).stdout
+    commit += "-dirty" if changed.strip() else ""
     (HERE / "results").mkdir(exist_ok=True)
     (HERE / "results" / f"{name}.json").write_text(
         json.dumps({"scanner_commit": commit, "split": split, "cases": public}, indent=1) + "\n",

@@ -645,8 +645,13 @@ class Engine:
                             no = {label.split("[", 1)[0]: frozenset({opposite}) for label in value.labels}
         elif isinstance(op, ast.In | ast.NotIn):
             if left.labels and not right.labels:
-                fact = guards.DENYLIST if right.is_text else guards.ALLOWLIST
-                yes = {label: frozenset({fact}) for label in left.labels}
+                if right.is_text:
+                    # 'c in "0123"' means that c is made of these characters. The opposite proves little.
+                    allowed = guards.accepted_by(f"[{re.escape(right.const)}]*", "fullmatch")
+                    yes = {label: allowed for label in left.labels}
+                    no = {label: frozenset({guards.DENYLIST}) for label in left.labels}
+                else:
+                    yes = {label: frozenset({guards.ALLOWLIST}) for label in left.labels}
             elif right.has("parents") and not left.labels:
                 yes = {label: frozenset({_containment(right)}) for label in right.labels}
             elif right.labels and not left.labels:
@@ -1134,6 +1139,8 @@ class Engine:
             return CLEAN.with_props(*(["asks"] if first.labels else []))
         if name in known.TEXT_CASTS:
             return _as_text(first) if args else Value(const="")
+        if name in ("set", "frozenset") and first.is_text and first.const:
+            return first
         if name in ("list", "tuple", "sorted", "set", "reversed", "iter", "frozenset"):
             return replace(first, whole=False) if args else Value(items=())
         if name in ("next", "max", "min"):
