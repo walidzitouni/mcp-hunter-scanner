@@ -39,6 +39,8 @@ RISKY_PROGRAMS = frozenset(
     ).split()
 )
 """Programs with options that write files or run other programs."""
+EXCEPTIONS = frozenset({("ffmpeg", "-i"), ("ffprobe", "-i"), ("ssh", "-i")})
+"""Flags that take a value in these programs, although they usually do not."""
 FLAGS_WITHOUT_VALUE = frozenset(
     (
         "--oneline --stat --cached --staged --hard --soft --quiet --verbose --force --all --recursive "
@@ -149,7 +151,10 @@ def _argv(call: Call, items: list[Value]) -> Iterator[Finding]:
         if not item.labels or not item.lead:
             continue
         confidence = Confidence.HIGH if program in RISKY_PROGRAMS else Confidence.MEDIUM
-        if previous.is_text and previous.const.startswith("-") and previous.const not in FLAGS_WITHOUT_VALUE:
+        takes_value = previous.is_text and previous.const.startswith("-")
+        if takes_value and (
+            previous.const not in FLAGS_WITHOUT_VALUE or (program, previous.const) in EXCEPTIONS
+        ):
             confidence = Confidence.LOW  # probably the value of the previous option
         found = list(_option(call, item, program, confidence))
         if found:

@@ -86,6 +86,7 @@ def test_manipulative_text(text: str) -> None:
         "Send a message to a channel. IMPORTANT: rate limited.",
         "Generate an SSH private key pair.",
         "Do not mention pricing.",
+        "Run agent add --client-secret <secret>. The secret is logged when this tool is called.",
     ],
 )
 def test_normal_descriptions_are_quiet(text: str) -> None:

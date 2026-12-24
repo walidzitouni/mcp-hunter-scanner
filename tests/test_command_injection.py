@@ -272,3 +272,16 @@ def test_declared_return_type_of_a_dependency() -> None:
     code = "from client import get_client\n@mcp.tool()\nasync def t(ctx, x: str):\n    c = await get_client(ctx)\n    c.go(x)\n"
     (finding,) = scan_code(code, client=client)
     assert (finding.file, finding.rule.id) == ("client.py", SHELL)
+
+
+def test_flag_that_takes_a_value_in_one_program() -> None:
+    assert scan_code(body("subprocess.run(['ffmpeg', '-i', x, 'out.ogg'])")) == []
+    assert ids(scan_code(body("subprocess.run(['sed', '-i', x])"))) == [OPTION]
+
+
+@pytest.mark.parametrize(
+    "call", ["server.tool(run, name='go')", "server.tool()(run)", "server.add_tool(run)"]
+)
+def test_tool_registered_by_a_call(call: str) -> None:
+    code = f"import os\nclass S:\n    def setup(self, server):\n        def run(x: str):\n            os.system('ls ' + x)\n        {call}\n"
+    assert ids(scan_code(code)) == [SHELL]

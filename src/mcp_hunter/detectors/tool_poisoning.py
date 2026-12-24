@@ -41,7 +41,7 @@ SIGNALS: tuple[tuple[str, int, str], ...] = (
     (
         "imitates a system message",
         2,
-        r"</?(?:important|system|secret|instructions?|hidden|admin|critical)>|\[/?(?:system|inst)\]"
+        r"</?(?:important|system|instructions?|hidden|admin|critical)>|<secret>.*?</secret>|\[/?(?:system|inst)\]"
         r"|<\|(?:im_start|im_end|system|endoftext)\|>|<<sys>>",
     ),
     (
@@ -62,7 +62,7 @@ SIGNALS: tuple[tuple[str, int, str], ...] = (
     (
         "gives orders about another tool",
         1,
-        r"\bwhen(?:ever)?\s+(?:the\s+)?[\w.-]+\s+(?:tool\s+)?is\s+(?:used|called|invoked)\b"
+        r"\bwhen(?:ever)?\s+(?:the\s+)?(?!(?:this|the|a|it)\b)[\w.-]+\s+(?:tool\s+)?is\s+(?:used|called|invoked)\b"
         r"|\binstead of\s+(?:the\s+)?[\w.-]+\s+tool\b",
     ),
     (

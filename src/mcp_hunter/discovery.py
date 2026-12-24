@@ -162,6 +162,8 @@ def _registration(node: ast.Call, scope: Scope, project: Project, add: object, r
             return
     elif isinstance(func, ast.Call) and isinstance(func.func, ast.Attribute) and func.func.attr in KINDS:
         target, options = (node.args[0] if node.args else None), func
+    elif isinstance(func, ast.Attribute) and func.attr in KINDS and node.args:
+        target = node.args[0]  # server.tool(function, name="...")
     for keyword in node.keywords:
         if keyword.arg in LOWLEVEL_KEYWORDS:
             for found in _functions_of(keyword.value, scope, project):
