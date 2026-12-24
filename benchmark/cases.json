@@ -1,0 +1,259 @@
+{
+ "source": "Commits and sink labels derived from thelostkid2002/mcpsafe bench/realworld/cases.json (Apache-2.0). Split = sha256(id) parity, fixed before any code was read.",
+ "cases": [
+  {
+   "id": "cve-2025-5277-aws-mcp-server",
+   "cve": "CVE-2025-5277",
+   "repo": "https://github.com/alexei-led/aws-mcp-server",
+   "vulnerable": "aa053adf61f95dd022720e44677a89449adcfbf2",
+   "fixed": "df44aabef7291cc0cefd3e0e9fcc45421150b212",
+   "split": "dev",
+   "expected": [
+    {
+     "class": "CMDI",
+     "file": "src/aws_mcp_server/tools.py",
+     "line": 178,
+     "tool": "aws_cli_pipeline"
+    }
+   ]
+  },
+  {
+   "id": "cve-2025-68143-mcp-server-git-init",
+   "cve": "CVE-2025-68143",
+   "repo": "https://github.com/modelcontextprotocol/servers",
+   "vulnerable": "f1f6f3473de4569ce6ff2bd1c0200e92785524b0",
+   "fixed": "eac56e7bcde48fb64d5a973924d05d69a7d876e6",
+   "split": "heldout",
+   "expected": [
+    {
+     "class": "PATH",
+     "file": "src/git/src/mcp_server_git/server.py",
+     "line": 188,
+     "tool": "git_init"
+    }
+   ]
+  },
+  {
+   "id": "cve-2025-59377-mcp-kubernetes-server",
+   "cve": "CVE-2025-59377",
+   "repo": "https://github.com/feiskyer/mcp-kubernetes-server",
+   "vulnerable": "78957b6c1a3982080cf6fcaac6f6e9014116a71c",
+   "fixed": "ddcceb6fe59747e712033253dfe7b108dd40e033",
+   "split": "dev",
+   "expected": [
+    {
+     "class": "CMDI",
+     "file": "src/mcp_kubernetes_server/command.py",
+     "line": 36,
+     "tool": "kubectl"
+    }
+   ]
+  },
+  {
+   "id": "cve-2026-27735-mcp-server-git-add",
+   "cve": "CVE-2026-27735",
+   "repo": "https://github.com/modelcontextprotocol/servers",
+   "vulnerable": "dcb47d2d94a3a33340053d2df550ae68d2795a3f",
+   "fixed": "862e717ff714987bd5577318df09858e14883863",
+   "split": "heldout",
+   "expected": [
+    {
+     "class": "PATH",
+     "file": "src/git/src/mcp_server_git/server.py",
+     "line": 135,
+     "tool": "git_add"
+    }
+   ]
+  },
+  {
+   "id": "cve-2026-27825-mcp-atlassian-download",
+   "cve": "CVE-2026-27825",
+   "repo": "https://github.com/sooperset/mcp-atlassian",
+   "vulnerable": "22540aa9c76853a9650e20fa614d6a2b98de2d17",
+   "fixed": "00142d0ca930254a3b38e1ed2925f71ccd164fe6",
+   "split": "heldout",
+   "expected": [
+    {
+     "class": "PATH",
+     "file": "src/mcp_atlassian/confluence/attachments.py",
+     "line": 198,
+     "tool": "confluence_download_attachment"
+    }
+   ]
+  },
+  {
+   "id": "cve-2026-73498-mcp-atlassian-confluence-upload",
+   "cve": "CVE-2026-73498",
+   "repo": "https://github.com/sooperset/mcp-atlassian",
+   "vulnerable": "4067d1db4097755cc6add87f95fe3f0746c98c0b",
+   "fixed": "b041733473f95119dd539542a43c280737a8e460",
+   "split": "heldout",
+   "expected": [
+    {
+     "class": "PATH",
+     "file": "src/mcp_atlassian/confluence/attachments.py",
+     "line": 638,
+     "tool": "confluence_upload_attachment"
+    }
+   ]
+  },
+  {
+   "id": "cve-2026-77255-mcp-atlassian-jira-update-issue",
+   "cve": "CVE-2026-77255",
+   "repo": "https://github.com/sooperset/mcp-atlassian",
+   "vulnerable": "4067d1db4097755cc6add87f95fe3f0746c98c0b",
+   "fixed": "b041733473f95119dd539542a43c280737a8e460",
+   "split": "heldout",
+   "expected": [
+    {
+     "class": "PATH",
+     "file": "src/mcp_atlassian/jira/attachments.py",
+     "line": 386,
+     "tool": "jira_update_issue"
+    }
+   ]
+  },
+  {
+   "id": "cve-2026-40576-excel-mcp-server",
+   "cve": "CVE-2026-40576",
+   "repo": "https://github.com/haris-musa/excel-mcp-server",
+   "vulnerable": "de4dc75f6ba629ccd2e097f5963235846be622e6",
+   "fixed": "f51340ecd5778952405044b203d3a2d4c8a46833",
+   "split": "dev",
+   "expected": [
+    {
+     "class": "PATH",
+     "file": "src/excel_mcp/workbook.py",
+     "line": 24,
+     "tool": "create_workbook"
+    }
+   ]
+  },
+  {
+   "id": "cve-2026-44336-praisonai-mcp-rules",
+   "cve": "CVE-2026-44336",
+   "repo": "https://github.com/MervinPraison/PraisonAI",
+   "vulnerable": "37f979979ca92e45e0f044ab44dec3899f914646",
+   "fixed": "68cc9427ffca2f5f844051f8b90f94367bcd5689",
+   "split": "dev",
+   "expected": [
+    {
+     "class": "PATH",
+     "file": "src/praisonai/praisonai/mcp_server/adapters/cli_tools.py",
+     "line": 124,
+     "tool": "praisonai.rules.create"
+    },
+    {
+     "class": "PATH",
+     "file": "src/praisonai/praisonai/mcp_server/adapters/cli_tools.py",
+     "line": 110,
+     "tool": "praisonai.rules.show"
+    },
+    {
+     "class": "PATH",
+     "file": "src/praisonai/praisonai/mcp_server/adapters/cli_tools.py",
+     "line": 138,
+     "tool": "praisonai.rules.delete"
+    }
+   ]
+  },
+  {
+   "id": "cve-2026-47394-praisonai-mcp-workflow",
+   "cve": "CVE-2026-47394",
+   "repo": "https://github.com/MervinPraison/PraisonAI",
+   "vulnerable": "402d7ed9fc5926babaa70c97a6ee5353e3d0dd62",
+   "fixed": "179cab02dbec0c1e9b601507a65908e079876004",
+   "split": "dev",
+   "expected": [
+    {
+     "class": "PATH",
+     "file": "src/praisonai/praisonai/mcp_server/adapters/cli_tools.py",
+     "line": 67,
+     "tool": "praisonai.workflow.show"
+    },
+    {
+     "class": "PATH",
+     "file": "src/praisonai/praisonai/mcp_server/adapters/cli_tools.py",
+     "line": 47,
+     "tool": "praisonai.workflow.validate"
+    },
+    {
+     "class": "PATH",
+     "file": "src/praisonai/praisonai/mcp_server/adapters/cli_tools.py",
+     "line": 420,
+     "tool": "praisonai.deploy.validate"
+    }
+   ]
+  },
+  {
+   "id": "cve-2026-113731-djust-template-path",
+   "cve": "CVE-2026-113731",
+   "repo": "https://github.com/djust-org/djust",
+   "vulnerable": "8894690ba21b7812a74475ff1eb4af8b1c39866d",
+   "fixed": "85eed7caaf620bdb08986f2f3bb79432c0d3d715",
+   "split": "dev",
+   "expected": [
+    {
+     "class": "PATH",
+     "file": "python/djust/mcp/server.py",
+     "line": 76,
+     "tool": "find_handlers_for_template"
+    }
+   ]
+  },
+  {
+   "id": "cve-2026-81845-sequential-thinking-session-file",
+   "cve": "CVE-2026-81845",
+   "repo": "https://github.com/arben-adm/mcp-sequential-thinking",
+   "vulnerable": "f3727d858769495befaf56e6b4f2e84509dc6456",
+   "fixed": "2fad3ee8ab1d0868b6c1afb5895bc336a10e5267",
+   "split": "dev",
+   "expected": [
+    {
+     "class": "PATH",
+     "file": "mcp_sequential_thinking/storage_utils.py",
+     "line": 50,
+     "tool": "export_session"
+    },
+    {
+     "class": "PATH",
+     "file": "mcp_sequential_thinking/storage_utils.py",
+     "line": 81,
+     "tool": "import_session"
+    }
+   ]
+  },
+  {
+   "id": "cve-2026-58171-vibe-trading-run-id",
+   "cve": "CVE-2026-58171",
+   "repo": "https://github.com/HKUDS/Vibe-Trading",
+   "vulnerable": "2e78f1402d7eda5ef466f294543f964f2950b603",
+   "fixed": "f45fd85392f07b5e404e41d4fcb0ef0d6c2f87ab",
+   "split": "heldout",
+   "expected": [
+    {
+     "class": "PATH",
+     "file": "agent/src/swarm/store.py",
+     "line": 180,
+     "tool": "get_swarm_status"
+    }
+   ]
+  },
+  {
+   "id": "cve-2026-7386-mail-mcp-bridge-cleanup",
+   "cve": "CVE-2026-7386",
+   "repo": "https://github.com/fatbobman/mail-mcp-bridge",
+   "vulnerable": "d9e7d9acc2abcf9da8252d76506fc5afbc08d08e",
+   "fixed": "638b162b26532e32fa8d8047f638537dbdfe197a",
+   "split": "heldout",
+   "expected": [
+    {
+     "class": "PATH",
+     "file": "src/cleanup_attachments.py",
+     "line": 84,
+     "tool": "cleanup_attachments"
+    }
+   ]
+  }
+ ]
+}
