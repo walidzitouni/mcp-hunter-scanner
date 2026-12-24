@@ -1,0 +1,188 @@
+{
+ "scanner_commit": "b57f5b4cc802a25795ed9f451ada3634be22562b",
+ "split": "heldout",
+ "cases": [
+  {
+   "id": "cve-2025-68143-mcp-server-git-init",
+   "cve": "CVE-2025-68143",
+   "entry_points": 4,
+   "texts": 66,
+   "alerts": {
+    "before": {
+     "CMD": 4,
+     "PAT": 3,
+     "POI": 0
+    },
+    "after": {
+     "CMD": 4,
+     "PAT": 2,
+     "POI": 0
+    }
+   },
+   "labels": [
+    {
+     "label": "PATH src/git/src/mcp_server_git/server.py:188",
+     "found": "HIGH",
+     "guard": "none",
+     "after_fix": null
+    }
+   ]
+  },
+  {
+   "id": "cve-2026-27735-mcp-server-git-add",
+   "cve": "CVE-2026-27735",
+   "entry_points": 4,
+   "texts": 64,
+   "alerts": {
+    "before": {
+     "CMD": 2,
+     "PAT": 1,
+     "POI": 0
+    },
+    "after": {
+     "CMD": 2,
+     "PAT": 0,
+     "POI": 0
+    }
+   },
+   "labels": [
+    {
+     "label": "PATH src/git/src/mcp_server_git/server.py:135",
+     "found": "HIGH",
+     "guard": "none",
+     "after_fix": null
+    }
+   ]
+  },
+  {
+   "id": "cve-2026-27825-mcp-atlassian-download",
+   "cve": "CVE-2026-27825",
+   "entry_points": 58,
+   "texts": 483,
+   "alerts": {
+    "before": {
+     "CMD": 0,
+     "PAT": 5,
+     "POI": 0
+    },
+    "after": {
+     "CMD": 0,
+     "PAT": 2,
+     "POI": 0
+    }
+   },
+   "labels": [
+    {
+     "label": "PATH src/mcp_atlassian/confluence/attachments.py:198",
+     "found": "HIGH",
+     "guard": "none",
+     "after_fix": null
+    }
+   ]
+  },
+  {
+   "id": "cve-2026-73498-mcp-atlassian-confluence-upload",
+   "cve": "CVE-2026-73498",
+   "entry_points": 90,
+   "texts": 747,
+   "alerts": {
+    "before": {
+     "CMD": 0,
+     "PAT": 3,
+     "POI": 0
+    },
+    "after": {
+     "CMD": 0,
+     "PAT": 0,
+     "POI": 0
+    }
+   },
+   "labels": [
+    {
+     "label": "PATH src/mcp_atlassian/confluence/attachments.py:638",
+     "found": "HIGH",
+     "guard": "none",
+     "after_fix": null
+    }
+   ]
+  },
+  {
+   "id": "cve-2026-77255-mcp-atlassian-jira-update-issue",
+   "cve": "CVE-2026-77255",
+   "entry_points": 90,
+   "texts": 747,
+   "alerts": {
+    "before": {
+     "CMD": 0,
+     "PAT": 3,
+     "POI": 0
+    },
+    "after": {
+     "CMD": 0,
+     "PAT": 0,
+     "POI": 0
+    }
+   },
+   "labels": [
+    {
+     "label": "PATH src/mcp_atlassian/jira/attachments.py:386",
+     "found": "HIGH",
+     "guard": "flawed",
+     "after_fix": null
+    }
+   ]
+  },
+  {
+   "id": "cve-2026-58171-vibe-trading-run-id",
+   "cve": "CVE-2026-58171",
+   "entry_points": 36,
+   "texts": 72,
+   "alerts": {
+    "before": {
+     "CMD": 0,
+     "PAT": 3,
+     "POI": 0
+    },
+    "after": {
+     "CMD": 0,
+     "PAT": 2,
+     "POI": 0
+    }
+   },
+   "labels": [
+    {
+     "label": "PATH agent/src/swarm/store.py:180",
+     "found": "HIGH",
+     "guard": "none",
+     "after_fix": null
+    }
+   ]
+  },
+  {
+   "id": "cve-2026-7386-mail-mcp-bridge-cleanup",
+   "cve": "CVE-2026-7386",
+   "entry_points": 1,
+   "texts": 94,
+   "alerts": {
+    "before": {
+     "CMD": 0,
+     "PAT": 4,
+     "POI": 0
+    },
+    "after": {
+     "CMD": 0,
+     "PAT": 0,
+     "POI": 0
+    }
+   },
+   "labels": [
+    {
+     "label": "PATH src/cleanup_attachments.py:84",
+     "found": "HIGH",
+     "guard": "none",
+     "after_fix": null
+    }
+   ]
+  }
+ ]
+}

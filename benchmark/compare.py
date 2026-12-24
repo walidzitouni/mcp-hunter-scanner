@@ -3,7 +3,8 @@
 Semgrep's open-source engine analyses one file at a time, so each distinct file is scanned once and the
 results are mapped back to every snapshot that contains it.
 
-Usage: python benchmark/compare.py name=path-or-registry-id [...]
+Usage: python benchmark/compare.py name=path-or-registry-id [...] [--reuse]
+--reuse keeps the stored Semgrep results and only refreshes the MCP Hunter column.
 """
 
 from __future__ import annotations
@@ -74,8 +75,15 @@ def main() -> None:
         alerts = {"mcp-hunter": dict(zip(commits, pool.map(ours, commits), strict=True))}
     print("distinct files:", len(list(UNIQUE.rglob("*.py"))))
     problems: dict[str, int] = {}
-    for argument in sys.argv[1:]:
+    previous = (
+        json.loads((HERE / "results/comparison.json").read_text("utf-8")) if "--reuse" in sys.argv else {}
+    )
+    for argument in (a for a in sys.argv[1:] if "=" in a):
         name, config = argument.split("=", 1)
+        if previous:
+            alerts[name] = json.loads((WORK / f"semgrep-{name}.json").read_text("utf-8"))
+            problems[name] = previous[name]["engine_errors"]
+            continue
         with ThreadPoolExecutor(BATCHES) as threads:
             outputs = list(threads.map(lambda b, c=config: semgrep(c, b), range(BATCHES)))
         problems[name] = sum(len(o["errors"]) for o in outputs)
