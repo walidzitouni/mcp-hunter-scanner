@@ -153,6 +153,7 @@ def load_project(root: Path, include_tests: bool = False) -> Project:
         root = root.parent
     else:
         files = []
+        other = 0
         for folder, names, filenames in os.walk(root, followlinks=False):
             names[:] = sorted(
                 n
@@ -162,6 +163,11 @@ def load_project(root: Path, include_tests: bool = False) -> Project:
                 and not (Path(folder) / n / "pyvenv.cfg").exists()
             )
             files += [Path(folder) / n for n in sorted(filenames) if n.endswith(".py")]
+            other += sum(n.endswith((".ts", ".js", ".mjs", ".tsx")) for n in filenames)
+        if other:
+            notes.append(
+                f"{other} TypeScript or JavaScript files were not analysed. Only Python is supported."
+            )
     if len(files) > MAX_FILES:
         notes.append(f"Only the first {MAX_FILES} of {len(files)} Python files were read.")
         files = files[:MAX_FILES]
