@@ -255,3 +255,20 @@ def test_absolute_path_cannot_be_an_option() -> None:
 def test_checked_program_with_free_arguments() -> None:
     check = "if shlex.split(x)[0] != 'aws':\n    raise ValueError\n"
     assert ids(scan_code(body(check + "parts = shlex.split(x)\nsubprocess.run(parts)"))) == [OPTION]
+
+
+def test_declared_return_type_of_a_dependency() -> None:
+    client = """
+    import os
+    from framework import current_request
+    class Shell:
+        def go(self, c):
+            os.system("ls " + c)
+    class Client(Shell):
+        pass
+    async def get_client(ctx) -> Client:
+        return current_request().state.client
+    """
+    code = "from client import get_client\n@mcp.tool()\nasync def t(ctx, x: str):\n    c = await get_client(ctx)\n    c.go(x)\n"
+    (finding,) = scan_code(code, client=client)
+    assert (finding.file, finding.rule.id) == ("client.py", SHELL)

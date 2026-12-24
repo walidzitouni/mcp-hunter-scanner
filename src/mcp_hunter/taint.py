@@ -935,7 +935,7 @@ class Engine:
     def _bases(self, cls: Scope) -> list[Scope]:
         found: list[Scope] = []
         queue = [cls]
-        while queue and len(found) < 12:
+        while queue and len(found) < 64:
             current = queue.pop(0)
             if current in found or not isinstance(current.node, ast.ClassDef):
                 continue
@@ -1440,7 +1440,13 @@ class Engine:
         if not inner.exits:
             state.alive = False
             return CLEAN
-        return self._leave(scope, inner, args, kwargs, state)
+        result = self._leave(scope, inner, args, kwargs, state)
+        if function.returns is not None and isinstance(result.ref, Method | External | None):
+            # The object came from code we cannot follow, but the declared type names a project class.
+            declared = self._typed(replace(result, ref=None), function.returns, scope)
+            if isinstance(declared.ref, Instance):
+                return declared
+        return result
 
     def _leave(
         self, scope: Scope, inner: Frame, args: tuple[Value, ...], kwargs: dict[str, Value], state: State
