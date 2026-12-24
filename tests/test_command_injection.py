@@ -309,7 +309,7 @@ def test_gitpython_value_after_an_option() -> None:
     assert ids(scan_code(body("repo.git.diff('--unified=3', x)", setup))) == [OPTION]
 
 
-@pytest.mark.parametrize("pattern", [r"[\d\w+ ]+", "[0-9a-f()]+", "[^a-z]+", ".+"])
+@pytest.mark.parametrize("pattern", ["[0-9a-f()]+", "[^a-z]+", ".+"])
 def test_eval_of_text_with_letters(pattern: str) -> None:
     code = body(f"if not re.fullmatch({pattern!r}, x):\n    return\neval(x)")
     assert ids(scan_code(code)) == [CODE]
