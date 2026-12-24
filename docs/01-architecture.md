@@ -61,5 +61,5 @@ Note: the OWASP MCP Top 10 has no path traversal category, so reports leave that
 
 ## Not in scope
 
-TypeScript servers (planned later), SSRF, SQL injection, authentication flaws, secrets, vulnerable dependencies,
+TypeScript servers (future work), SSRF, SQL injection, authentication flaws, secrets, vulnerable dependencies,
 and text that a tool returns at run time.
