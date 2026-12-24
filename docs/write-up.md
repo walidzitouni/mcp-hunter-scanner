@@ -35,7 +35,7 @@ with no check, and I had hidden the alert. A test written to attack my own rule 
 
 - TypeScript: many MCP servers are written in it.
 - More held-out cases, from more projects. Seven are too few.
-- A precision figure, once enough alerts have been reviewed by hand.
+- A precision figure that a second person has reviewed. My first triage says about one alert in three was a real bug.
 
 I built this with an AI coding assistant. The design documents, tests and benchmark are in the repository so that each claim
 can be checked.

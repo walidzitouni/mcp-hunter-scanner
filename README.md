@@ -21,6 +21,8 @@ Several exist, and some already trace data flow (see the [research](docs/00-rese
 - **It covers argument injection (CWE-88).** `["git", "diff", ref]` has no shell, but a `ref` of `--output=file` is still
   an option.
 
+Both ideas rest on tests and a few real examples. The benchmark does not prove that they beat other tools.
+
 ## Results
 
 Measured on real servers, before and after the fix of 14 published CVEs (19 labelled code locations).

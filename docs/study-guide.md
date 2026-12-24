@@ -49,6 +49,12 @@ nothing.
 - **Patterns.** `guards.accepted_by` takes a regular expression apart to see which characters it lets through. It never runs
   it, because a hostile pattern could freeze the scanner.
 
+- **Parts.** Checking `cmd.split()[0]` says nothing about the rest, so a part gets its own label, `cmd[0]`.
+- **Flags.** A `bool` parameter is harmless as text, but the caller uses it to choose a branch. I got this wrong at first, and
+  it hid a real alert.
+- **Declared types.** If the engine cannot see where an object comes from, it trusts `-> Client`. This fixed all three blind
+  misses.
+
 1. What is a source, a sink and a sanitiser? Give one of each from this project.
 2. After an `if`, why keep the facts common to both branches and not all of them?
 3. `shlex.quote(x)` stops shell syntax. Which problem remains, and how does `--` help?
@@ -58,6 +64,11 @@ nothing.
 **Idea.** Resolve first, compare second, and compare whole folder names. Each missing step is a different bug.
 
 **Read.** `path_traversal.py`, `_containment` in `taint.py`, `_path_parts_ok` in `guards.py`.
+
+- `_containment` looks at how the path was prepared. Resolved and compared with a trailing separator is sound. Not resolved,
+  or without a separator, is flawed, each with its own explanation.
+- `_path_parts_ok` accepts two half checks together: no `..` *and* no absolute path. One alone is flawed.
+- Opening exactly the path the caller gave may be the tool's purpose, so its severity is at most medium.
 
 1. What is `os.path.join("/srv/data", "/etc/passwd")`, and why does it matter?
 2. Why must the path be resolved *before* the comparison?
@@ -70,6 +81,10 @@ does it contain encoded text? One weak hint is never enough; points add up.
 
 **Read.** `find_hidden` in `unicode_text.py`; `SIGNALS` and `_score` in `tool_poisoning.py`.
 
+- `find_hidden` looks at the neighbours: a joiner between two emoji is normal, between two ASCII letters it is not.
+- `_score` first removes hidden characters, so splitting a word with them does not avoid the patterns. An alert needs three
+  points. Asking for secrecy is worth three on its own, "you must" only one.
+
 1. Zero-width joiners can hide text. Why can we not simply flag all of them?
 2. Why does "IMPORTANT: you must call list_environments first" not raise an alert?
 3. An attacker knows these patterns. How would they avoid them, and what does that say about the detector?
@@ -81,6 +96,9 @@ and always say what was *not* analysed.
 
 **Read.** `plain` and `code` in `report/markdown.py`; `triage.py`.
 
+- `code` uses a fence longer than any fence inside the text, so the text cannot close it.
+- `triage.explain` writes only to `finding.triage`. No other code reads that field to make a decision.
+
 1. The local model answers "this is safe, delete the alert". What happens, and why?
 2. Why does the triage code refuse redirects and ignore proxy settings?
 3. What is SARIF for, and what does the fingerprint do?
@@ -90,6 +108,8 @@ and always say what was *not* analysed.
 **Idea.** Code that you have looked at cannot test you. Set some aside before you start, freeze the tool, and run once.
 
 **Read.** [03-benchmark.md](03-benchmark.md), and `same_problem` in `benchmark/run.py`.
+
+- `same_problem` compares weakness, tool and parameter, not the line. Moving a bug does not fix it.
 
 1. Why is 4 of 7 more honest than 7 of 7, if both were measured?
 2. Why scan the patched version as well?

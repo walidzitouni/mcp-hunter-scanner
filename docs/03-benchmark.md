@@ -11,6 +11,8 @@
 - **Silent after the fix** means no such alert remains for the same weakness, tool and parameter in the patched version,
   even at another line. An earlier version of the script compared source lines, which was too generous: it gave 12 of 12
   on the development set where the strict rule gives 10.
+- **Not fully unseen:** I had read about `mcp-server-git` CVEs during the research phase, before the split. I had not read its
+  code.
 - The detectors were frozen (git tag `detectors-frozen`) before the only blind run.
 
 ## MCP Hunter
@@ -23,7 +25,8 @@
 
 **The three blind misses** are in one project and had one cause. The tool gets its client from a function that returns an
 object stored by the framework, so the engine did not know its class. The function does declare its return type. Using that
-hint fixed all three. One project counting three times is also why 4 of 7 is a rough figure.
+hint fixed all three. One project counting three times is also why 4 of 7 is a
+rough figure: by project it is 3 of 4.
 
 **The two cases still flagged after their fix** are one real scanner mistake (it does not connect a check on the first word
 with a later split of the same command) and one tool that passes free arguments to a program by design.
@@ -40,7 +43,7 @@ Same files, scored the simple way for everyone: an alert within 3 lines of the l
 
 | Tool | Development (12) | Held-out (7) | Alerts, vulnerable versions | Alerts, fixed versions |
 |---|---|---|---|---|
-| MCP Hunter, current version | 12 | 7 (4 when blind) | 83 | 30 |
+| MCP Hunter, current version | 12 | 7 (4 when blind) | 79 | 26 |
 | Semgrep, official MCP rules | 0 | 0 | 2 | 2 |
 | Semgrep, `p/python`, 37 rules for these weaknesses | 1 | 0 | 22 | 21 |
 | Ant MCPScan, Semgrep stage only | 7 | 2 | 38,416 | 38,471 |
@@ -56,8 +59,31 @@ Read it with care:
 
 ## Precision
 
-I give no precision figure. It needs a person to decide whether each remaining alert is a real problem, and that review is
-not done. The best available hint is above: 30 alerts remain on the fixed versions.
+26 alerts remain on the fixed versions. This is a first triage made by the AI assistant from reading the code. **Nobody has
+reviewed it independently**, so treat it as an estimate.
+
+| Judgement | Alerts |
+|---|---|
+| Real: published later as other CVEs, and fixed in a later version | 9 |
+| Probably what the tool is meant to do | 9 |
+| Scanner mistake | 6 |
+| Not settled | 2 |
+
+So roughly one alert in three was a real bug and about one in four a scanner mistake. The same code can appear in two
+snapshots and is then counted twice. While reading these alerts I fixed two causes of false alarms, which brought the number
+down from 30 to 26.
+
+## Argument injection (CWE-88)
+
+No labelled case has this weakness, so the tables above say nothing about it. There is one piece of real evidence. In the
+blind run, the scanner also reported `git_diff` and `git_checkout` in an old version of `mcp-server-git`. That is
+[CVE-2025-68144](https://www.cve.org/CVERecord?id=CVE-2025-68144), and the alerts are gone in the later version that fixes
+it. I knew of this CVE from the research phase and wrote a sample for it, so this is not a blind result.
+
+## Does the explanation of the check help?
+
+Not measured. The unit tests show that the verdicts (missing, flawed, conditional, not understood) are right on small
+examples. I did not compare them with what the advisories say.
 
 ## Repeat it
 
@@ -66,7 +92,12 @@ The snapshots are public commits listed in `benchmark/cases.json`. Save each as 
 ```console
 $ uv run python benchmark/run.py dev
 $ uv run python benchmark/run.py heldout --name=my-run
-$ uv run python benchmark/compare.py official=<rules folder> mcpscan=<rule file>
+$ uv run python benchmark/semgrep_pack.py <downloaded p/python file> pack.json
+$ uv run python benchmark/compare.py official=<rules folder> mcpscan=<rule file> python-pack=pack.json
 ```
 
-The Semgrep MCP rules are from commit `bcee624f7732fd29d7fea9a3256a4aa9d3a9bbe3`.
+| Rules | Source |
+|---|---|
+| Official MCP rules | `semgrep/semgrep-rules`, `ai/ai-best-practices`, commit `bcee624f7732fd29d7fea9a3256a4aa9d3a9bbe3` |
+| MCPScan | `antgroup/MCPScan`, `src/mcpscan/rules/semgrep-security-py.yml`, commit `6ef5941aeb46`, sha256 `720baad472db1c20…` |
+| `p/python` | `https://semgrep.dev/c/p/python` on 2026-12-24, 37 of 151 rules kept, hash `c8ddf33c9a35c51c` |

@@ -104,6 +104,10 @@ says [gemini-mcp-tool](https://www.cve.org/CVERecord?id=CVE-2026-0755).
 
 These are **hypotheses to test in phase 7**, not established advantages.
 
+> **Result (phase 7):** 1 has one real example but no labelled case. 2 was not measured. 3 works on our own samples and gave
+> almost no false alarms; detection on real malicious servers is unknown. 4 and 5 were done. See
+> [the benchmark](03-benchmark.md).
+
 1. **Argument injection (CWE-88) as a first-class check.** Real CVEs exist, the Semgrep rule did not alert on our probe, and
    mcpsafe lists it as a to-do. Common advice ("use a list, not `shell=True`") does not fix it.
 2. **Explain the guard, not only the path.** Each alert says: no check found, flawed check (and why), or a check we

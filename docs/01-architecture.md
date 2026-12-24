@@ -30,6 +30,11 @@ flowchart LR
 | `taint.py` | Walk the code of each entry point, following calls into helpers, and report sensitive operations |
 | `detectors/*` | One module per weakness. They decide whether an operation is a finding |
 | `report/*` | One module per output format |
+| `scanner.py` | Run all detectors, merge duplicates, count hidden alerts |
+| `known.py` | What common library functions do to a value |
+| `unicode_text.py` | Find and decode hidden characters, and make text safe to print |
+| `rules.py`, `models.py` | Rule catalogue and data types |
+| `cli.py` | Command line and exit codes |
 | `triage.py` | Optional explanation from a local model. It cannot add, remove or re-rank a finding |
 
 ## Design decisions
@@ -40,10 +45,24 @@ flowchart LR
 | Own engine instead of Semgrep rules | Free Semgrep analyses one function at a time; many real bugs cross a helper. We also need to reason about guards | More code to test and defend |
 | Follow calls by re-analysing the helper for each caller | Precise: `run(cmd, shell=True)` differs from `run(cmd)` | Slower, so depth and work are bounded. A scan that hits a bound says so |
 | Facts attach to the *parameter*, not the variable | A check on `name` also protects a path built from `name` | A check on a resolved path also covers a later use of the original path, which can hide a bug |
-| Three guard verdicts: none, flawed, not understood | A reader needs the reason, not only a red mark | "Not understood" alerts need human time |
+| Four guard verdicts: none, flawed, conditional, not understood | A reader needs the reason, not only a red mark | "Not understood" alerts need human time |
 | Severity and confidence are separate | Severity is the impact if true. Confidence is how sure we are | Two values to explain |
 | No runtime dependencies | A security tool should have a small supply chain | We write our own report code |
 | LLM is optional, local and advisory | Audited code can contain prompt injection aimed at our own model | Less automation |
+
+## How the engine handles hard cases
+
+These rules came from real code or from tests written to break the engine.
+
+| Case | Rule |
+|---|---|
+| Only a part is checked: `cmd.split()[0] == "aws"` | The part has its own label, `cmd[0]`. The whole stays unchecked |
+| One loop element is checked | Its label is `x[*]`. Only a check that stops on *every* bad element covers the list |
+| Two branches, one checked | Only facts true on both sides remain |
+| The caller selects the branch with a flag or number | Counts as the caller's choice, not as configuration, so the unchecked branch decides |
+| A check that runs only if an operator configured it | Verdict "conditional", low confidence |
+| A value comes back from code we cannot read | Low confidence. If it merges with a value that certainly is the parameter, the certain one decides |
+| An object of unknown origin | Its declared type is used, for example `def get_client() -> Client` |
 
 ## Rules
 
