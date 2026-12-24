@@ -141,7 +141,9 @@ def main() -> None:
     ).stdout.strip()
     (HERE / "results").mkdir(exist_ok=True)
     (HERE / "results" / f"{name}.json").write_text(
-        json.dumps({"scanner_commit": commit, "split": split, "cases": public}, indent=1) + "\n", "utf-8"
+        json.dumps({"scanner_commit": commit, "split": split, "cases": public}, indent=1) + "\n",
+        "utf-8",
+        newline="\n",
     )
 
 

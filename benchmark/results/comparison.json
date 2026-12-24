@@ -1,0 +1,72 @@
+{
+ "mcp-hunter": {
+  "found": {
+   "dev": [
+    "cve-2025-5277-aws-mcp-server src/aws_mcp_server/tools.py:178",
+    "cve-2025-59377-mcp-kubernetes-server src/mcp_kubernetes_server/command.py:36",
+    "cve-2026-40576-excel-mcp-server src/excel_mcp/workbook.py:24",
+    "cve-2026-44336-praisonai-mcp-rules src/praisonai/praisonai/mcp_server/adapters/cli_tools.py:124",
+    "cve-2026-44336-praisonai-mcp-rules src/praisonai/praisonai/mcp_server/adapters/cli_tools.py:110",
+    "cve-2026-44336-praisonai-mcp-rules src/praisonai/praisonai/mcp_server/adapters/cli_tools.py:138",
+    "cve-2026-47394-praisonai-mcp-workflow src/praisonai/praisonai/mcp_server/adapters/cli_tools.py:67",
+    "cve-2026-47394-praisonai-mcp-workflow src/praisonai/praisonai/mcp_server/adapters/cli_tools.py:47",
+    "cve-2026-47394-praisonai-mcp-workflow src/praisonai/praisonai/mcp_server/adapters/cli_tools.py:420",
+    "cve-2026-113731-djust-template-path python/djust/mcp/server.py:76",
+    "cve-2026-81845-sequential-thinking-session-file mcp_sequential_thinking/storage_utils.py:50",
+    "cve-2026-81845-sequential-thinking-session-file mcp_sequential_thinking/storage_utils.py:81"
+   ],
+   "heldout": [
+    "cve-2025-68143-mcp-server-git-init src/git/src/mcp_server_git/server.py:188",
+    "cve-2026-27735-mcp-server-git-add src/git/src/mcp_server_git/server.py:135",
+    "cve-2026-27825-mcp-atlassian-download src/mcp_atlassian/confluence/attachments.py:198",
+    "cve-2026-73498-mcp-atlassian-confluence-upload src/mcp_atlassian/confluence/attachments.py:638",
+    "cve-2026-77255-mcp-atlassian-jira-update-issue src/mcp_atlassian/jira/attachments.py:386",
+    "cve-2026-58171-vibe-trading-run-id agent/src/swarm/store.py:180",
+    "cve-2026-7386-mail-mcp-bridge-cleanup src/cleanup_attachments.py:84"
+   ]
+  },
+  "alerts_on_vulnerable": 83,
+  "alerts_on_fixed": 30,
+  "engine_errors": 0
+ },
+ "official": {
+  "found": {
+   "dev": [],
+   "heldout": []
+  },
+  "alerts_on_vulnerable": 2,
+  "alerts_on_fixed": 2,
+  "engine_errors": 3
+ },
+ "mcpscan": {
+  "found": {
+   "dev": [
+    "cve-2025-59377-mcp-kubernetes-server src/mcp_kubernetes_server/command.py:36",
+    "cve-2026-44336-praisonai-mcp-rules src/praisonai/praisonai/mcp_server/adapters/cli_tools.py:110",
+    "cve-2026-47394-praisonai-mcp-workflow src/praisonai/praisonai/mcp_server/adapters/cli_tools.py:67",
+    "cve-2026-47394-praisonai-mcp-workflow src/praisonai/praisonai/mcp_server/adapters/cli_tools.py:47",
+    "cve-2026-47394-praisonai-mcp-workflow src/praisonai/praisonai/mcp_server/adapters/cli_tools.py:420",
+    "cve-2026-113731-djust-template-path python/djust/mcp/server.py:76",
+    "cve-2026-81845-sequential-thinking-session-file mcp_sequential_thinking/storage_utils.py:81"
+   ],
+   "heldout": [
+    "cve-2026-73498-mcp-atlassian-confluence-upload src/mcp_atlassian/confluence/attachments.py:638",
+    "cve-2026-58171-vibe-trading-run-id agent/src/swarm/store.py:180"
+   ]
+  },
+  "alerts_on_vulnerable": 38416,
+  "alerts_on_fixed": 38471,
+  "engine_errors": 6
+ },
+ "python-pack": {
+  "found": {
+   "dev": [
+    "cve-2025-59377-mcp-kubernetes-server src/mcp_kubernetes_server/command.py:36"
+   ],
+   "heldout": []
+  },
+  "alerts_on_vulnerable": 22,
+  "alerts_on_fixed": 21,
+  "engine_errors": 3
+ }
+}

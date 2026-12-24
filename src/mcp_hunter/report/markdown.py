@@ -34,7 +34,7 @@ def _finding(number: int, finding: Finding) -> list[str]:
         f"- **What:** {plain(finding.message)}",
     ]
     if finding.guard != "not applicable":
-        lines.append(f"- **Check in the code:** {finding.guard}. {plain(finding.guard_detail)}")
+        lines.append(f"- **Check in the code:** {finding.guard} ({plain(finding.guard_detail)})")
     if finding.also:
         lines.append(f"- **Also reached from:** {', '.join(code(name) for name in finding.also)}")
     if finding.evidence:
