@@ -21,6 +21,7 @@ packages = ["src/mcp_hunter"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["tests"]
 
 [tool.mypy]
 strict = true
@@ -34,4 +35,8 @@ extend-exclude = ["samples", "research", "benchmark/work"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
-ignore = ["SIM102", "SIM103", "SIM108"]
+ignore = ["SIM102", "SIM103", "SIM108", "SIM905"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501"]  # code samples inside strings
+"src/mcp_hunter/detectors/path_traversal.py" = ["E501"]  # aligned tables
