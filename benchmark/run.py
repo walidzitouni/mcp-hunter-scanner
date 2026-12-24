@@ -9,7 +9,7 @@ import json
 import subprocess
 import sys
 import tarfile
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -28,7 +28,9 @@ def unpack(commit: str) -> Path:
     if not target.exists():
         with tarfile.open(WORK / "tar" / f"{commit}.tgz") as archive:
             members = [m for m in archive if m.isfile() and m.name.endswith(".py") and m.size < 2_000_000]
-            archive.extractall(target, members=members, filter="data")
+            partial = target.with_name(target.name + ".partial")
+            archive.extractall(partial, members=members, filter="data")
+        partial.rename(target)  # an interrupted run never leaves a folder that looks complete
     return next(p for p in target.iterdir() if p.is_dir())
 
 
@@ -101,6 +103,9 @@ def main() -> None:
     split = sys.argv[1]
     name = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--name=")), split)
     cases = [c for c in json.loads((HERE / "cases.json").read_text("utf-8"))["cases"] if c["split"] == split]
+    commits = sorted({c[key] for c in cases for key in ("vulnerable", "fixed")})
+    with ThreadPoolExecutor(6) as threads:  # each snapshot once: several cases can share one
+        list(threads.map(unpack, commits))
     with ProcessPoolExecutor(6) as pool:
         results = list(pool.map(evaluate, cases))
     for result in results:
