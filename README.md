@@ -94,3 +94,7 @@ until it is fixed.
 [Research](docs/00-research.md) · [Architecture](docs/01-architecture.md) · [Threat model](docs/02-threat-model.md) ·
 [Benchmark](docs/03-benchmark.md) · [Disclosure](docs/04-disclosure.md) · [Write-up](docs/write-up.md) ·
 [Study guide](docs/study-guide.md)
+
+## License
+
+[Apache-2.0](LICENSE), copyright 2026 Walid Zitouni. Third-party material is listed in [NOTICE](NOTICE).
